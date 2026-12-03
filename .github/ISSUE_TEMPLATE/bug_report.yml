@@ -1,0 +1,33 @@
+name: Bug Report
+description: Report a defect, schema mismatch, or boundary regression
+title: "fix: "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected Area
+      options:
+        - "src/core"
+        - "src/adapters"
+        - "src/runtime"
+        - "src/config"
+        - "prompts"
+        - "CI / Tooling"
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal Reproduction
+      description: Input, test snippet, or command to reproduce the issue.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs. Actual Behavior
+    validations:
+      required: true

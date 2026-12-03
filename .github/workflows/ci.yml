@@ -10,34 +10,30 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   validate:
-    name: Validate
+    name: Validate (${{ matrix.node-version }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: ["20", "22"]
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Set up Python when project metadata exists
-        if: hashFiles('pyproject.toml') != ''
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.x"
-
-      - name: Set up Node.js when package metadata exists
-        if: hashFiles('package.json') != ''
+      - name: Set up Node.js ${{ matrix.node-version }}
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: ${{ matrix.node-version }}
           cache: npm
 
-      - name: Install Node dependencies
-        if: hashFiles('package-lock.json') != ''
+      - name: Install dependencies
         run: npm ci
-
-      - name: Install Python tooling when project metadata exists
-        if: hashFiles('pyproject.toml') != ''
-        run: python -m pip install ruff mypy pytest
 
       - name: Validate repository structure
         shell: bash
@@ -48,43 +44,33 @@ jobs:
           test -f CHANGELOG.md
           test -f .env.example
           test -f docs/decisions.md
+          test -f SECURITY.md
           test -d src
           test -d tests
           test -d config
           test -d prompts
 
       - name: Lint
-        shell: bash
-        run: |
-          set -euo pipefail
-          if [[ -f package.json ]]; then
-            npm run lint --if-present
-          elif [[ -f pyproject.toml ]]; then
-            python -m ruff check src tests
-          else
-            echo "No linter configured yet."
-          fi
+        run: npm run lint
 
       - name: Type-check
-        shell: bash
-        run: |
-          set -euo pipefail
-          if [[ -f package.json ]]; then
-            npm run type-check --if-present
-          elif [[ -f pyproject.toml ]]; then
-            python -m mypy src
-          else
-            echo "No type checker configured yet."
-          fi
+        run: npm run type-check
 
       - name: Unit tests
+        run: npm test
+
+      - name: Prompt evaluation fixtures
+        run: npm run eval:prompts
+
+      - name: Write step summary
+        if: always()
         shell: bash
         run: |
-          set -euo pipefail
-          if [[ -f package.json ]]; then
-            npm test --if-present
-          elif [[ -f pyproject.toml ]]; then
-            python -m pytest -q
-          else
-            echo "No unit test runner configured yet."
-          fi
+          {
+            echo "## CI Summary (Node ${{ matrix.node-version }})"
+            echo ""
+            echo "- **Commit:** \`${{ github.sha }}\`"
+            echo "- **Branch:** \`${{ github.ref_name }}\`"
+            echo "- **Node:** \`${{ matrix.node-version }}\`"
+            echo "- **Event:** \`${{ github.event_name }}\`"
+          } >> "$GITHUB_STEP_SUMMARY"

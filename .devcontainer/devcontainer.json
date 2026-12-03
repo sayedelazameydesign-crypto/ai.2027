@@ -1,0 +1,20 @@
+{
+  "name": "ai.2027 Cloud Devcontainer (Node 20)",
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:1-20-bookworm",
+  "postCreateCommand": "cp -n .env.example .env && npm ci && make setup",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "vitest.explorer",
+        "EditorConfig.EditorConfig"
+      ],
+      "settings": {
+        "editor.formatOnSave": true,
+        "files.eol": "\n",
+        "files.insertFinalNewline": true,
+        "files.trimTrailingWhitespace": true,
+        "typescript.tsdk": "node_modules/typescript/lib"
+      }
+    }
+  }
+}

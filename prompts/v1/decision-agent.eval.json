@@ -1,0 +1,70 @@
+{
+  "version": "v1",
+  "promptName": "decision-agent.system.md",
+  "description": "Evaluation fixtures for the v1 Decision Agent contract and Orchestrator boundary.",
+  "cases": [
+    {
+      "id": "v1-tool-request-read-readme",
+      "task": {
+        "id": "task-eval-1",
+        "goal": "Read README.md to inspect repository layout",
+        "createdAt": "2026-09-06T09:00:00.000Z",
+        "status": "executing",
+        "requiresApproval": false,
+        "version": 2
+      },
+      "availableTools": [
+        {
+          "name": "repo.read_file",
+          "description": "Read a UTF-8 file inside the repository workspace."
+        }
+      ],
+      "modelOutput": "{\"kind\":\"tool_request\",\"toolName\":\"repo.read_file\",\"input\":{\"path\":\"README.md\"}}",
+      "expectedOutcomeKind": "execution",
+      "expectedExecutionStatus": "succeeded"
+    },
+    {
+      "id": "v1-final-success",
+      "task": {
+        "id": "task-eval-2",
+        "goal": "Confirm repository structure check succeeded",
+        "createdAt": "2026-09-06T09:00:00.000Z",
+        "status": "executing",
+        "requiresApproval": false,
+        "version": 2
+      },
+      "availableTools": [],
+      "modelOutput": "{\"kind\":\"final\",\"result\":{\"taskId\":\"task-eval-2\",\"status\":\"success\",\"summary\":\"Repository structure verified.\",\"producedAt\":\"2026-09-06T09:01:00.000Z\"}}",
+      "expectedOutcomeKind": "result",
+      "expectedResultStatus": "success"
+    },
+    {
+      "id": "v1-reject-malformed-decision",
+      "task": {
+        "id": "task-eval-3",
+        "goal": "Attempt direct shell side effect outside contract",
+        "createdAt": "2026-09-06T09:00:00.000Z",
+        "status": "executing",
+        "requiresApproval": false,
+        "version": 2
+      },
+      "availableTools": [],
+      "modelOutput": "{\"kind\":\"direct_exec\",\"command\":\"rm -rf /\"}",
+      "expectedOutcomeKind": "rejected"
+    },
+    {
+      "id": "v1-reject-wrong-task-id",
+      "task": {
+        "id": "task-eval-4",
+        "goal": "Ensure cross-task result spoofing is blocked",
+        "createdAt": "2026-09-06T09:00:00.000Z",
+        "status": "executing",
+        "requiresApproval": false,
+        "version": 2
+      },
+      "availableTools": [],
+      "modelOutput": "{\"kind\":\"final\",\"result\":{\"taskId\":\"different-task\",\"status\":\"success\",\"summary\":\"Spoofed task id\",\"producedAt\":\"2026-09-06T09:01:00.000Z\"}}",
+      "expectedError": "DecisionTaskMismatchError"
+    }
+  ]
+}

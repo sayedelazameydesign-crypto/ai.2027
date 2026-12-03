@@ -1,0 +1,28 @@
+name: Architecture Decision Proposal (ADR)
+description: Propose an architectural decision for docs/decisions.md
+title: "docs(adr): "
+labels: ["adr", "documentation"]
+body:
+  - type: textarea
+    id: context
+    attributes:
+      label: Context & Problem Statement
+      description: Why is an architectural decision needed now?
+    validations:
+      required: true
+
+  - type: textarea
+    id: decision
+    attributes:
+      label: Proposed Decision
+      description: Clear statement of the chosen design and layer boundaries.
+    validations:
+      required: true
+
+  - type: textarea
+    id: consequences
+    attributes:
+      label: Consequences & Trade-offs
+      description: Impact on core purity, testing, security, and future maintenance.
+    validations:
+      required: true

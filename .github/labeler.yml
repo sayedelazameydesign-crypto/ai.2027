@@ -1,0 +1,30 @@
+# Auto-labeling rules for ai.2027 pull requests.
+# Maps changed file paths to the area:* labels created for this repository.
+area:core:
+  - changed-files:
+      - any-glob-to-any-file: 'src/core/**'
+
+area:adapters:
+  - changed-files:
+      - any-glob-to-any-file: 'src/adapters/**'
+
+area:runtime:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'src/runtime/**'
+          - 'src/config/**'
+
+area:prompts:
+  - changed-files:
+      - any-glob-to-any-file: 'prompts/**'
+
+security:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'SECURITY.md'
+          - '.github/workflows/**'
+          - 'scripts/**'
+
+adr:
+  - changed-files:
+      - any-glob-to-any-file: 'docs/decisions.md'

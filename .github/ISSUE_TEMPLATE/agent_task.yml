@@ -1,0 +1,36 @@
+name: Agent / Capability Task
+description: Propose a new Agent adapter, Tool, Prompt version, or Runtime capability
+title: "feat: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: layer
+    attributes:
+      label: Target Architectural Layer
+      description: Which layer of ai.2027 owns this change?
+      options:
+        - "src/core (Pure vendor-neutral contract)"
+        - "src/adapters (Model, prompt, HTTP, or workspace adapter)"
+        - "src/runtime (TaskRunner, approval, verification, or evidence)"
+        - "prompts/v* (New versioned prompt + .eval.json fixture)"
+        - "src/config & config/ (Non-secret runtime schema)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal & Motivation
+      description: What problem does this solve while preserving core purity and execution boundaries?
+      placeholder: "Describe the capability and expected behavior..."
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: invariants
+    attributes:
+      label: Architectural Boundary Checklist
+      options:
+        - label: "`src/core/` remains free of vendor SDKs and Node I/O"
+        - label: "All untrusted decisions route exclusively through `Orchestrator.handleDecision`"
+        - label: "Includes Vitest unit/integration coverage (and `.eval.json` if adding a prompt)"

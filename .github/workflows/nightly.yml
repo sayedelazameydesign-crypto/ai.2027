@@ -1,0 +1,75 @@
+name: Nightly
+
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    name: Offline regression suite
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type-check
+        run: npm run type-check
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Prompt evaluation fixtures
+        run: npm run eval:prompts
+
+  free-model-eval:
+    name: Nightly free GitHub Models eval (best-effort)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    permissions:
+      contents: read
+      models: read
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run live GitHub Models evaluation
+        env:
+          RUN_LIVE_GITHUB_MODELS: "1"
+          AI_MODEL: "openai/gpt-4o-mini"
+          AI_GOAL: "Verify the ai.2027 repository structure, list its core architectural modules, and confirm the decision execution boundary."
+          REPORT_PATH: reports/nightly-eval-report.json
+        run: npm run eval:live
+
+      - name: Upload evaluation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nightly-eval-report-${{ github.run_id }}
+          path: reports/nightly-eval-report.json
+          if-no-files-found: warn

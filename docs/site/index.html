@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ai.2027 — free, vendor-neutral AI agent runtime</title>
+    <meta
+      name="description"
+      content="ai.2027 is a vendor-neutral AI agent task runner with a strict decision execution boundary, versioned prompts, and zero-cost GitHub-native operations."
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header class="hero">
+      <div class="wrap">
+        <h1>ai.2027</h1>
+        <p class="tagline">
+          A free, vendor-neutral AI agent runtime with a strict decision execution
+          boundary.
+        </p>
+        <p class="badges">
+          <span class="badge">Public repo</span>
+          <span class="badge">GitHub Models (free)</span>
+          <span class="badge">CodeQL</span>
+          <span class="badge">OSSF Scorecard</span>
+          <span class="badge">SBOM + provenance</span>
+          <span class="badge">GitHub Pages</span>
+        </p>
+        <p class="cta">
+          <a
+            class="button"
+            href="https://github.com/sayedelazameydesign-crypto/ai.2027"
+            >View the repository</a
+          >
+          <a
+            class="button ghost"
+            href="https://github.com/sayedelazameydesign-crypto/ai.2027/blob/main/docs/decisions.md"
+            >Read the ADRs</a
+          >
+        </p>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section>
+        <h2>Overview</h2>
+        <p>
+          <strong>ai.2027</strong> coordinates an agent that emits only
+          <em>Decision</em> objects — either a <code>tool_request</code> or a
+          <code>final</code> result. The orchestrator is the single execution
+          boundary, so untrusted model output can never call filesystem or network
+          actions directly. External concerns (HTTP, configuration, filesystem,
+          model inference) live in dedicated adapter and runtime modules, keeping
+          the core strictly pure and provider-neutral.
+        </p>
+      </section>
+
+      <section>
+        <h2>Architecture</h2>
+        <ul class="grid">
+          <li>
+            <h3>src/core</h3>
+            <p>Pure, vendor-neutral contracts. Defines <code>Agent</code>, <code>Task</code>, <code>Decision</code>, and the <code>Orchestrator</code> execution boundary.</p>
+          </li>
+          <li>
+            <h3>src/adapters</h3>
+            <p>Boundary adapters: <code>ModelDecisionAgent</code>, the free <code>HttpChatModelClient</code> for GitHub Models, the SHA-256 prompt loader, and sandboxed workspace tools.</p>
+          </li>
+          <li>
+            <h3>src/config &amp; src/runtime</h3>
+            <p>Zod-validated, non-secret runtime configuration and the end-to-end <code>TaskRunner</code> lifecycle.</p>
+          </li>
+          <li>
+            <h3>prompts/v1</h3>
+            <p>Versioned system prompts with evaluation fixtures (<code>.eval.json</code>) enforced by the offline fixture runner.</p>
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Free GitHub capabilities</h2>
+        <p>
+          This project runs entirely on GitHub's free tier for public repositories:
+        </p>
+        <ul>
+          <li><strong>GitHub Models</strong> — inference via <code>GITHUB_TOKEN</code> with <code>models: read</code> only; no paid API keys.</li>
+          <li><strong>CodeQL</strong> — continuous code security analysis.</li>
+          <li><strong>OSSF Scorecard</strong> — supply-chain security scoring, published to code scanning.</li>
+          <li><strong>Dependency Review &amp; Dependabot</strong> — grouped update PRs (targeting <code>dev</code>) with review gating.</li>
+          <li><strong>GitHub Pages</strong> — this documentation site, built and deployed from CI.</li>
+          <li><strong>SBOM + provenance</strong> — SPDX SBOM and build provenance on every <code>v*</code> tag.</li>
+          <li><strong>Codespaces</strong> — ready-to-code Node.js 20 dev environment.</li>
+          <li><strong>Nightly regression &amp; model eval</strong> — scheduled offline checks plus a best-effort live GitHub Models evaluation.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Get started</h2>
+        <pre><code>git clone https://github.com/sayedelazameydesign-crypto/ai.2027
+cd ai.2027
+npm ci
+npm test
+npm run eval:prompts   # offline prompt fixtures
+npm run eval:live      # needs AI_MODEL + GITHUB_TOKEN</code></pre>
+      </section>
+    </main>
+
+    <footer class="wrap">
+      <p>
+        Licensed under the repository license. Security issues: use
+        <a href="https://github.com/sayedelazameydesign-crypto/ai.2027/security/advisories/new"
+          >private vulnerability reporting</a
+        >.
+      </p>
+    </footer>
+  </body>
+</html>
