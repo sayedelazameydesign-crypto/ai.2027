@@ -1,0 +1,52 @@
+name: Model Evaluation (GitHub Models)
+
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "GitHub Models model identifier (e.g. openai/gpt-4o-mini)"
+        required: true
+        type: string
+      goal:
+        description: "Repository task goal for the live agent run"
+        required: false
+        type: string
+        default: "Verify the ai.2027 repository structure and summarize its core architectural modules."
+
+permissions:
+  contents: read
+  models: read
+
+jobs:
+  live-eval:
+    name: Live GitHub Models evaluation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run live GitHub Models evaluation
+        env:
+          RUN_LIVE_GITHUB_MODELS: "1"
+          AI_MODEL: ${{ inputs.model }}
+          AI_GOAL: ${{ inputs.goal }}
+          REPORT_PATH: reports/live-eval-report.json
+        run: npm run eval:live
+
+      - name: Upload evaluation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-eval-report-${{ github.run_id }}
+          path: reports/live-eval-report.json
+          if-no-files-found: warn

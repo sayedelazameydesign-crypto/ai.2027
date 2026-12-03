@@ -15,5 +15,8 @@ The project follows [Semantic Versioning](https://semver.org/) where releases ar
 - Non-secret runtime configuration schema and loader (`config/runtime.default.json`, `src/config/runtime-config.ts`).
 - Initial versioned decision prompt and evaluation fixture (`prompts/v1/decision-agent.system.md`, `prompts/v1/decision-agent.eval.json`).
 - Automated architectural boundary, prompt governance, and secret hygiene linter (`scripts/lint.mjs` via `npm run lint`).
-- Agent integration guide (`AGENTS.md`) and Architecture Decision Records (`ADR-0002`, `ADR-0003` in `docs/decisions.md`).
+- Agent integration guide (`AGENTS.md`) and Architecture Decision Records (`ADR-0002`, `ADR-0003`, `ADR-0004` in `docs/decisions.md`).
+- Zero-dependency `HttpChatModelClient` and `createGitHubModelsClient` (`src/adapters/http-model-client.ts`) enabling free GitHub Models inference via `GITHUB_TOKEN`, plus opt-in live runner (`tests/live/github-models.live.test.ts`).
+- Free GitHub ecosystem configuration: `SECURITY.md`, Codespaces `.devcontainer/devcontainer.json`, grouped `.github/dependabot.yml` targeting `dev`, structured YAML Issue Forms (`.github/ISSUE_TEMPLATE/`), and `scripts/setup-github-free.sh` for branch rulesets and secret push protection.
+- Free CI/release automation: Node 20/22 matrix CI with step summaries, CodeQL, Dependency Review, SPDX SBOM + provenance on `v*` tags, manual GitHub Models evaluation workflow, and offline prompt fixture runner (`scripts/eval-prompts.mjs` via `npm run eval:prompts`).
 - Initialized repository structure and development workflow.

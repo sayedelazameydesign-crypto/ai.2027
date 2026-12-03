@@ -16,6 +16,8 @@ export const runtimeConfigSchema = z
     maxStepsPerTask: z.number().int().min(1).max(100),
     requireVerification: z.boolean(),
     aiProvider: z.string().min(1).optional(),
+    aiBaseUrl: z.string().url().optional(),
+    aiModel: z.string().min(1).optional(),
   })
   .strict();
 
@@ -72,6 +74,12 @@ export function loadRuntimeConfig(
   if (env.AI_PROVIDER && env.AI_PROVIDER.trim().length > 0) {
     envOverlay.aiProvider = env.AI_PROVIDER.trim();
   }
+  if (env.AI_BASE_URL && env.AI_BASE_URL.trim().length > 0) {
+    envOverlay.aiBaseUrl = env.AI_BASE_URL.trim();
+  }
+  if (env.AI_MODEL && env.AI_MODEL.trim().length > 0) {
+    envOverlay.aiModel = env.AI_MODEL.trim();
+  }
 
   return validateRuntimeConfig({
     ...fileRaw,
@@ -87,5 +95,6 @@ export function loadRuntimeConfig(
 export function hasProviderApiKey(
   env: Readonly<Record<string, string | undefined>> = process.env,
 ): boolean {
-  return typeof env.AI_API_KEY === "string" && env.AI_API_KEY.trim().length > 0;
+  const key = env.AI_API_KEY ?? env.GITHUB_TOKEN;
+  return typeof key === "string" && key.trim().length > 0;
 }

@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "eval:live": "RUN_LIVE_GITHUB_MODELS=1 vitest run tests/live/github-models.live.test.ts",
+    "eval:prompts": "node scripts/eval-prompts.mjs",
     "lint": "node scripts/lint.mjs",
     "test": "vitest run",
     "type-check": "tsc --noEmit --strict"

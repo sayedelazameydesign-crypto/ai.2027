@@ -104,6 +104,7 @@ const agentImplementationFiles = [
   "src/core/agent.ts",
   "src/core/deterministic-agent.ts",
   "src/adapters/model-agent.ts",
+  "src/adapters/http-model-client.ts",
 ];
 for (const rel of agentImplementationFiles) {
   const full = join(root, rel);

@@ -7,7 +7,7 @@ A vendor-neutral TypeScript workspace for AI agents, decision orchestration, ver
 `ai.2027` enforces a strict boundary between **deciding** what to do and **executing** side effects:
 
 - **Pure Core (`src/core/`):** Vendor-neutral domain contracts (`Task`, `Plan`, `Approval`, `Execution`, `Verification`, `Result`, `Evidence`), immutable task lifecycle state machine with optimistic concurrency (`transition`), `Agent` and `Decision` schemas, `Tool` input validation, and `Orchestrator.handleDecision` as the sole public execution boundary.
-- **Adapters (`src/adapters/`):** Pluggable `ModelDecisionAgent` (backed by a narrow `ModelClient` port), SHA-256 verified prompt loader (`loadVersionedPrompt`), and workspace-confined repository tools (`repo.list_files`, `repo.read_file`, `repo.check_structure`) with path-traversal and secret-access guards.
+- **Adapters (`src/adapters/`):** Pluggable `ModelDecisionAgent` (backed by a narrow `ModelClient` port), zero-dependency `HttpChatModelClient` / `createGitHubModelsClient` supporting free **GitHub Models** inference via `GITHUB_TOKEN`, SHA-256 verified prompt loader (`loadVersionedPrompt`), and workspace-confined repository tools (`repo.list_files`, `repo.read_file`, `repo.check_structure`) with path-traversal and secret-access guards.
 - **Runtime Coordinator (`src/runtime/`):** `TaskRunner` connecting lifecycle transitions, human `Approval` checkpoints, bounded execution loops, `Verification`, `Evidence` assembly, and `TaskStatusChangedEvent` emission.
 - **Configuration (`src/config/` & `config/`):** Zod-validated non-secret runtime defaults (`config/runtime.default.json`) isolated from environment credentials.
 - **Versioned Prompts (`prompts/v1/`):** Immutable system prompts paired with `.eval.json` evaluation fixtures.
@@ -47,7 +47,17 @@ make setup
 make lint        # architectural boundary, prompt versioning, and secret hygiene checks
 make type-check  # strict TypeScript check (tsc --noEmit --strict)
 make test        # Vitest test suite
+npm run eval:prompts  # offline prompt fixture runner (writes $GITHUB_STEP_SUMMARY in CI)
+npm run eval:live     # opt-in live GitHub Models run (requires AI_MODEL + GITHUB_TOKEN)
 ```
+
+## Free GitHub Capabilities Integrated
+
+Because `ai.2027` is hosted as a public GitHub repository, the workspace is pre-configured to maximize zero-cost GitHub infrastructure:
+
+- **GitHub Models ($0 Inference):** `createGitHubModelsClient` (`src/adapters/http-model-client.ts`) connects `ModelDecisionAgent` to `https://models.github.ai/inference/chat/completions` using `GITHUB_TOKEN` (`models: read`) or `AI_API_KEY`.
+- **GitHub Codespaces (Free Monthly Quota):** `.devcontainer/devcontainer.json` provisions a ready-to-code Node.js 20 environment automatically.
+- **Supply-Chain & Security Hygiene:** `SECURITY.md`, grouped `.github/dependabot.yml` targeting `dev`, structured Issue Forms (`.github/ISSUE_TEMPLATE/`), and `scripts/setup-github-free.sh` to activate branch rulesets, Dependabot alerts, and secret push protection.
 
 ## Branching
 
