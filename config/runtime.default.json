@@ -1,0 +1,7 @@
+{
+  "appEnv": "development",
+  "logLevel": "info",
+  "promptVersion": "v1",
+  "maxStepsPerTask": 8,
+  "requireVerification": true
+}

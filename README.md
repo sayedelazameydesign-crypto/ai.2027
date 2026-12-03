@@ -1,41 +1,59 @@
 # ai.2027
 
-A standalone workspace for AI experiments, agents, prompts, and supporting tools.
+A vendor-neutral TypeScript workspace for AI agents, decision orchestration, versioned prompts, and auditable tool execution.
 
-## Status
+## Architecture Overview
 
-Initial repository bootstrap. The implementation stack will be recorded in `docs/decisions.md` when selected.
+`ai.2027` enforces a strict boundary between **deciding** what to do and **executing** side effects:
 
-## Repository layout
+- **Pure Core (`src/core/`):** Vendor-neutral domain contracts (`Task`, `Plan`, `Approval`, `Execution`, `Verification`, `Result`, `Evidence`), immutable task lifecycle state machine with optimistic concurrency (`transition`), `Agent` and `Decision` schemas, `Tool` input validation, and `Orchestrator.handleDecision` as the sole public execution boundary.
+- **Adapters (`src/adapters/`):** Pluggable `ModelDecisionAgent` (backed by a narrow `ModelClient` port), SHA-256 verified prompt loader (`loadVersionedPrompt`), and workspace-confined repository tools (`repo.list_files`, `repo.read_file`, `repo.check_structure`) with path-traversal and secret-access guards.
+- **Runtime Coordinator (`src/runtime/`):** `TaskRunner` connecting lifecycle transitions, human `Approval` checkpoints, bounded execution loops, `Verification`, `Evidence` assembly, and `TaskStatusChangedEvent` emission.
+- **Configuration (`src/config/` & `config/`):** Zod-validated non-secret runtime defaults (`config/runtime.default.json`) isolated from environment credentials.
+- **Versioned Prompts (`prompts/v1/`):** Immutable system prompts paired with `.eval.json` evaluation fixtures.
+- **Agent Governance (`AGENTS.md` & `scripts/lint.mjs`):** Explicit agent operating rules backed by automated architectural boundary checks.
 
-- `src/` — application and agent implementation
-- `tests/` — automated tests
-- `config/` — non-secret configuration templates and schemas
-- `prompts/` — prompts and agent instructions, kept separate from execution code
-- `docs/` — architecture decisions and project documentation
+## Repository Layout
+
+- `src/core/` — pure, vendor-neutral domain contracts and execution boundary
+- `src/adapters/` — model agent adapter, versioned prompt loader, and safe workspace tools
+- `src/runtime/` — lifecycle-aware `TaskRunner`, approval gate, verification, and evidence builder
+- `src/config/` — runtime config schema and environment loader
+- `tests/` — Vitest unit, prompt-fixture, boundary, and end-to-end integration tests
+- `config/` — non-secret configuration templates (`config/runtime.default.json`)
+- `prompts/` — versioned prompts and evaluation fixtures (`prompts/v1/`)
+- `docs/` — Architecture Decision Records (`docs/decisions.md`)
+- `AGENTS.md` — governance and architectural rules for AI coding agents
 
 ## Requirements
 
-Requirements will be added with the first implementation. Do not commit real credentials or local environment files.
+- Node.js `20+` and `npm`
+
+Do not commit real credentials or local `.env` files.
 
 ## Development
 
-Create a local environment from the example file when needed:
+Create a local environment from the example file and install dependencies:
 
 ```bash
 cp .env.example .env
+npm ci
 make setup
 ```
 
-`make setup` configures the repository's local hooks. Pushes to `main` run the same structural and available runtime checks used by CI before they leave the local machine. The hook is a local safeguard, not a replacement for server-side branch protection.
+`make setup` configures the repository's local hooks (`scripts/hooks/pre-push`). Run all verification checks locally before pushing or opening a pull request:
 
-Run the project checks with the commands documented by the implementation as it is added. Pull requests are validated by GitHub Actions.
+```bash
+make lint        # architectural boundary, prompt versioning, and secret hygiene checks
+make type-check  # strict TypeScript check (tsc --noEmit --strict)
+make test        # Vitest test suite
+```
 
 ## Branching
 
 - `main` is the protected release branch by convention.
 - `dev` is the default integration branch for daily work.
-- Use `feature/*`, `fix/*`, or `chore/*` for short-lived branches.
+- Pull requests are validated automatically by GitHub Actions (`.github/workflows/ci.yml`).
 
 ## License
 

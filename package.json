@@ -4,10 +4,12 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "lint": "node scripts/lint.mjs",
     "test": "vitest run",
     "type-check": "tsc --noEmit --strict"
   },
   "devDependencies": {
+    "@types/node": "^20.19.43",
     "typescript": "^5.8.3",
     "vitest": "^3.2.4"
   },
