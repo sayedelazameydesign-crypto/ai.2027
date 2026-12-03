@@ -1,4 +1,10 @@
 # Review ownership by convention. GitHub enforcement depends on repository plan/settings.
+# Run `scripts/setup-github-free.sh` (owner token) to enforce these via branch rulesets.
 * @sayedelazameydesign-crypto
+/src/core/ @sayedelazameydesign-crypto
+/src/adapters/ @sayedelazameydesign-crypto
+/src/runtime/ @sayedelazameydesign-crypto
+/src/config/ @sayedelazameydesign-crypto
 /prompts/ @sayedelazameydesign-crypto
 /.github/ @sayedelazameydesign-crypto
+/docs/decisions.md @sayedelazameydesign-crypto

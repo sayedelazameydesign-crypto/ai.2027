@@ -58,6 +58,8 @@ Because `ai.2027` is hosted as a public GitHub repository, the workspace is pre-
 - **GitHub Models ($0 Inference):** `createGitHubModelsClient` (`src/adapters/http-model-client.ts`) connects `ModelDecisionAgent` to `https://models.github.ai/inference/chat/completions` using `GITHUB_TOKEN` (`models: read`) or `AI_API_KEY`.
 - **GitHub Codespaces (Free Monthly Quota):** `.devcontainer/devcontainer.json` provisions a ready-to-code Node.js 20 environment automatically.
 - **Supply-Chain & Security Hygiene:** `SECURITY.md`, grouped `.github/dependabot.yml` targeting `dev`, structured Issue Forms (`.github/ISSUE_TEMPLATE/`), and `scripts/setup-github-free.sh` to activate branch rulesets, Dependabot alerts, and secret push protection.
+- **Free CI & Release Gates:** Node 20/22 matrix CI with step summaries, CodeQL, Dependency Review, SPDX SBOM + provenance on `v*` tags, manual GitHub Models evaluation workflow, and offline prompt fixture runner (`scripts/eval-prompts.mjs` via `npm run eval:prompts`).
+- **More free GitHub value:** auto-labeling PRs by changed path (`.github/labeler.yml`), OpenSSF **Scorecard** supply-chain scoring published to code scanning, a **Nightly** offline regression plus best-effort live GitHub Models evaluation, a **Stale** bot for issue/PR hygiene, a published **GitHub Pages** docs site (`docs/site` → `pages.yml`), and community-health files (`CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SUPPORT.md`, `.github/copilot-instructions.md`).
 
 ## Branching
 
