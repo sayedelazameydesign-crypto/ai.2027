@@ -15,7 +15,8 @@ gh api -X PATCH "repos/${REPO}" \
   -F allow_squash_merge=true \
   -F has_discussions=true >/dev/null
 
-echo "2/4 Enabling free Dependabot vulnerability alerts & automated security fixes..."
+echo "2/4 Enabling free Dependency Graph (required for Dependency Review), Dependabot vulnerability alerts & automated security fixes..."
+gh api -X PATCH "repos/${REPO}" -F has_dependency_graph=true >/dev/null || true
 gh api -X PUT "repos/${REPO}/vulnerability-alerts" >/dev/null || true
 gh api -X PUT "repos/${REPO}/automated-security-fixes" >/dev/null || true
 
